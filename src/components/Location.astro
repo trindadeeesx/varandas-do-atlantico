@@ -1,0 +1,103 @@
+---
+import { Image } from 'astro:assets';
+import towerPhoto from '../assets/images/torre.jpg';
+import { getOrdered } from '../lib/content';
+
+const distances = await getOrdered('distances');
+---
+
+<section class="location" id="local">
+	<div class="wrap location-grid">
+		<div class="frame" data-reveal>
+			<Image src={towerPhoto} alt="Prédio residencial alto de frente para o mar" />
+		</div>
+		<div>
+			<h2>Na orla, perto de tudo</h2>
+			<p>
+				Atravessou a rua, tá na areia. E o comércio, as escolas e a saída para a rodovia ficam a
+				poucos minutos.
+			</p>
+			<ul class="distances" data-draw>
+				{distances.map(({ data }) => (
+					<li>
+						<span>{data.place}</span>
+						<span>{data.time}</span>
+					</li>
+				))}
+			</ul>
+		</div>
+	</div>
+</section>
+
+<script>
+	import { whenScrolled } from '../scripts/motion';
+
+	whenScrolled(() => import('../scripts/reveal'));
+</script>
+
+<style>
+	.location {
+		padding: var(--space-section) 0;
+	}
+
+	.location-grid {
+		display: grid;
+		grid-template-columns: 0.9fr 1.1fr;
+		gap: clamp(30px, 6vw, 90px);
+		align-items: center;
+	}
+
+	.frame {
+		overflow: hidden;
+	}
+
+	img {
+		aspect-ratio: 3 / 4;
+		object-fit: cover;
+		width: 100%;
+	}
+
+	p {
+		color: var(--color-muted);
+		margin-top: 16px;
+		max-width: 30em;
+	}
+
+	.distances {
+		list-style: none;
+		margin-top: 26px;
+	}
+
+	.distances li {
+		position: relative;
+		display: flex;
+		justify-content: space-between;
+		padding: 13px 0;
+	}
+
+	/* The line under each item; reveal.ts draws it from the left through --draw. */
+	.distances li::after {
+		content: '';
+		position: absolute;
+		inset: auto 0 0;
+		height: 1px;
+		background: var(--color-line);
+		transform: scaleX(var(--draw, 1));
+		transform-origin: left;
+	}
+
+	.distances li span:last-child {
+		color: var(--color-turquoise);
+		font-weight: 700;
+	}
+
+	@media (width <= 900px) {
+		.location-grid {
+			grid-template-columns: 1fr;
+		}
+
+		img {
+			aspect-ratio: 16 / 10;
+		}
+	}
+</style>

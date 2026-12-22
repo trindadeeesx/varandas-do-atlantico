@@ -1,0 +1,36 @@
+{
+	"name": "varandas-do-atlantico",
+	"private": true,
+	"type": "module",
+	"packageManager": "pnpm@12.30.1",
+	"engines": {
+		"node": ">=26.3"
+	},
+	"scripts": {
+		"dev": "astro dev",
+		"build": "astro build",
+		"preview": "astro preview",
+		"check": "astro check",
+		"lint": "eslint . && stylelint \"**/*.{css,astro}\" && prettier --check .",
+		"format": "prettier --write . && stylelint --fix \"**/*.{css,astro}\""
+	},
+	"dependencies": {
+		"@trindade/astro-config": "workspace:*",
+		"@trindade/ui": "workspace:*",
+		"astro": "catalog:",
+		"gsap": "catalog:",
+		"three": "catalog:"
+	},
+	"devDependencies": {
+		"@astrojs/check": "catalog:",
+		"@trindade/eslint-config": "workspace:*",
+		"@trindade/prettier-config": "workspace:*",
+		"@trindade/stylelint-config": "workspace:*",
+		"@trindade/tsconfig": "workspace:*",
+		"@types/three": "catalog:",
+		"eslint": "catalog:",
+		"prettier": "catalog:",
+		"stylelint": "catalog:",
+		"typescript": "catalog:"
+	}
+}

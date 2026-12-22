@@ -1,0 +1,309 @@
+---
+/** The signature element: the floor plan picker (tabs), with the building in 3D lighting the chosen units. */
+import { Image } from 'astro:assets';
+import { getOrdered } from '../lib/content';
+
+const plans = await getOrdered('plans');
+// What the 3D tower needs to light each plan, and the caption under it.
+const towerPlans = plans.map(({ id, data }) => ({
+	id,
+	floors: data.floors,
+	side: data.side,
+	caption: `Em destaque: ${data.label}. ${data.location}.`,
+}));
+---
+
+<section class="plans" id="plantas" data-tower-section>
+	<div class="wrap">
+		<div class="plans-intro">
+			<h2>Escolha a sua planta</h2>
+		</div>
+		<div class="stage" data-tower-stage>
+			<!-- Inside the stage, so the tabs stay on screen while it is pinned. -->
+			<div class="types" role="tablist" aria-label="Tipos de apartamento">
+				{plans.map(({ id, data }, index) => (
+					<button
+						role="tab"
+						aria-selected={index === 0 ? 'true' : 'false'}
+						aria-controls={`plan-panel-${id}`}
+						id={`plan-tab-${id}`}
+						data-plan={id}
+						tabindex={index === 0 ? undefined : -1}
+					>
+						<span class="type-name">{data.label}</span>
+						<span class="type-area">{data.area} m²</span>
+					</button>
+				))}
+			</div>
+			<figure class="tower" data-tower data-plans={JSON.stringify(towerPlans)} hidden>
+				<canvas aria-hidden="true"></canvas>
+				<p class="hint" data-tower-hint aria-hidden="true">
+					Arraste para girar o prédio
+				</p>
+				<figcaption aria-live="polite"></figcaption>
+			</figure>
+			<div class="panels">
+				{plans.map(({ id, data }, index) => (
+					<div
+						class="plan"
+						role="tabpanel"
+						id={`plan-panel-${id}`}
+						aria-labelledby={`plan-tab-${id}`}
+						hidden={index !== 0}
+					>
+						<Image src={data.image} alt={data.alt} />
+						<div>
+							<p class="area">
+								<span data-area>{data.area}</span>
+								<small> m²</small>
+							</p>
+							<h3>{data.title}</h3>
+							<p class="where">{data.location}</p>
+							<ul>
+								{data.features.map((feature) => (
+									<li>{feature}</li>
+								))}
+							</ul>
+						</div>
+					</div>
+				))}
+			</div>
+		</div>
+	</div>
+</section>
+
+<script>
+	import '@trindade/ui/scripts/tabs';
+	import '../scripts/tower';
+	import '../scripts/plan-switch';
+</script>
+
+<style>
+	.plans {
+		background: var(--color-sand);
+		padding: var(--space-section) 0;
+	}
+
+	.plans-intro {
+		margin-bottom: 34px;
+	}
+
+	.stage {
+		display: grid;
+		gap: 26px;
+	}
+
+	/* Big targets with the size on them; the border keeps 3:1 against the sand. */
+	.types {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 8px;
+	}
+
+	.types button {
+		display: grid;
+		gap: 2px;
+		justify-items: start;
+		min-height: 62px;
+		padding: 10px 16px;
+		border: 1px solid #8a8274;
+		background: #fff;
+		color: var(--color-ink);
+		text-align: left;
+		cursor: pointer;
+		transition:
+			background-color 0.2s,
+			border-color 0.2s,
+			color 0.2s;
+	}
+
+	.types button:hover {
+		border-color: var(--color-petrol);
+		background: #f7fbfb;
+	}
+
+	.type-name {
+		font-size: 16px;
+		font-weight: 700;
+	}
+
+	.type-area {
+		font-size: 14px;
+		color: var(--color-muted);
+	}
+
+	.types button[aria-selected='true'] {
+		background: var(--color-petrol);
+		border-color: var(--color-petrol);
+		color: #fff;
+	}
+
+	.types button[aria-selected='true'] .type-area {
+		color: #cde2e5;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.types button {
+			transition: none;
+		}
+	}
+
+	.plan {
+		display: grid;
+		grid-template-columns: 1.25fr 1fr;
+		gap: clamp(26px, 5vw, 70px);
+		align-items: center;
+	}
+
+	.plan[hidden] {
+		display: none;
+	}
+
+	.plan img {
+		width: 100%;
+		aspect-ratio: 4 / 3;
+		object-fit: cover;
+	}
+
+	.area {
+		font-family: var(--font-heading);
+		font-size: clamp(56px, 7vw, 92px);
+		line-height: 1;
+		color: var(--color-turquoise);
+	}
+
+	.area small {
+		font-size: 0.4em;
+		color: var(--color-ink);
+	}
+
+	.plan h3 {
+		font-size: 30px;
+		margin: 10px 0 14px;
+	}
+
+	.plan ul {
+		list-style: none;
+		color: var(--color-muted);
+	}
+
+	.plan li {
+		padding: 9px 0;
+		border-bottom: 1px solid #ddd6ca;
+	}
+
+	.where {
+		color: var(--color-turquoise-dark);
+		font-weight: 700;
+		margin-bottom: 10px;
+	}
+
+	/* With the 3D tower running, it takes the photo's place and the photo moves under the text. */
+	.tower[hidden] {
+		display: none;
+	}
+
+	.tower {
+		position: relative;
+		width: 100%;
+	}
+
+	/* Vertical swipes keep scrolling the page; sideways drags turn the building. */
+	.tower canvas {
+		display: block;
+		width: 100%;
+		aspect-ratio: 4 / 5;
+		max-height: 76vh;
+		touch-action: pan-y;
+		cursor: grab;
+	}
+
+	.tower canvas:active {
+		cursor: grabbing;
+	}
+
+	.tower figcaption {
+		margin-top: 12px;
+		font-size: 15px;
+		color: var(--color-petrol);
+	}
+
+	/* Shown by the build timeline once the building is up. */
+	.hint {
+		position: absolute;
+		top: 14px;
+		right: 14px;
+		padding: 6px 12px;
+		background: rgb(255 255 255 / 78%);
+		color: var(--color-petrol);
+		font-size: 13px;
+		pointer-events: none;
+		visibility: hidden;
+		opacity: 0;
+	}
+
+	.has-tower .stage {
+		grid-template:
+			'tower tabs' auto
+			'tower panels' 1fr / 1fr 1fr;
+		gap: 24px clamp(26px, 5vw, 70px);
+	}
+
+	.has-tower .tower {
+		grid-area: tower;
+		align-self: center;
+	}
+
+	.has-tower .types {
+		grid-area: tabs;
+	}
+
+	.has-tower .panels {
+		grid-area: panels;
+	}
+
+	.has-tower .area {
+		font-size: clamp(48px, 5vw, 72px);
+	}
+
+	.has-tower .plan {
+		grid-template-columns: 1fr;
+		gap: 22px;
+	}
+
+	.has-tower .plan img {
+		order: 1;
+		aspect-ratio: 2 / 1;
+	}
+
+	@media (width <= 900px) {
+		.plan {
+			grid-template-columns: 1fr;
+		}
+
+		.has-tower .stage {
+			grid-template:
+				'tabs'
+				'tower'
+				'panels' / 1fr;
+		}
+
+		/* Not pinned on phones: the tabs stick under the header while the section scrolls. */
+		.types {
+			position: sticky;
+			top: calc(var(--header-height) + 6px);
+			z-index: 2;
+			padding: 6px 0;
+			margin: -6px 0;
+			background: var(--color-sand);
+		}
+
+		.types button {
+			padding: 8px 12px;
+		}
+
+		.tower canvas {
+			max-height: 72vh;
+		}
+	}
+</style>
